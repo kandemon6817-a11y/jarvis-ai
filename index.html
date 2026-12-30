@@ -1,57 +1,67 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b18">
-<title>JARVIS AI</title>
+<title>JARVIS AI - Faruk</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#070b18;color:white;
+ margin:0;background:#070b18;color:#fff;
  font-family:Arial,sans-serif;min-height:100vh;
 }
 header{
- padding:20px;display:flex;justify-content:space-between;
- border-bottom:1px solid #24304c;
+ padding:18px;display:flex;justify-content:space-between;
+ border-bottom:1px solid #263650;
 }
-.logo{font-size:25px;font-weight:bold;color:#55caff}
-main{max-width:650px;margin:auto;padding:22px}
-.hero{text-align:center;padding:35px 0 25px}
+.logo{font-size:22px;font-weight:bold;color:#55caff}
+.status{color:#49df9b;font-size:13px}
+main{max-width:650px;margin:auto;padding:20px}
+.hero{text-align:center;padding:28px 0}
 .orb{
- width:125px;height:125px;border-radius:50%;
- margin:15px auto;border:3px solid #36baff;
- box-shadow:0 0 35px #087acb;
- display:grid;place-items:center;font-size:45px;
- background:radial-gradient(circle,#163b67,#071124);
+ width:105px;height:105px;border:3px solid #36baff;
+ border-radius:50%;margin:15px auto;
+ display:grid;place-items:center;font-size:42px;
+ box-shadow:0 0 30px #087abc;
 }
 h1{color:#55caff}
 .subtitle{color:#aab8d0}
 .card{
- background:#111b30;border:1px solid #263b5d;
- padding:18px;border-radius:17px;margin:18px 0;
+ background:#111b30;border:1px solid #263d5d;
+ padding:18px;border-radius:16px;margin:15px 0;
 }
 input{
- width:100%;padding:16px;border-radius:12px;
+ width:100%;padding:15px;border-radius:10px;
  border:1px solid #365477;background:#081326;
- color:white;font-size:16px;outline:none;
+ color:white;font-size:16px;
 }
 button{
- border:0;border-radius:12px;padding:14px;
+ border:0;border-radius:10px;padding:14px;
  background:#087fd0;color:white;font-weight:bold;
  font-size:15px;cursor:pointer;
 }
+button:disabled{opacity:.5}
 .actions{display:flex;gap:10px;margin-top:12px}
 .actions button{flex:1}
-#answer{color:#c6d9f5;line-height:1.7}
+.option{
+ display:block;padding:13px;margin:8px 0;
+ background:#192943;border-radius:9px;
+ cursor:pointer;
+}
+#answer{color:#c6d9f5;line-height:1.7;white-space:pre-wrap}
+#approval{display:none;margin-top:12px}
 footer{text-align:center;color:#75849e;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">✦ JARVIS AI</div>
- <div>● ONLINE</div>
+ <div class="status">● ONLINE</div>
 </header>
+
 <main>
  <section class="hero">
   <div class="orb">✦</div>
@@ -59,43 +69,119 @@ footer{text-align:center;color:#75849e;padding:25px;font-size:12px}
   <h3>ফারুক, বলো কী লাগবে?</h3>
   <p class="subtitle">তোমার ব্যক্তিগত AI সহকারী</p>
  </section>
+
  <section class="card">
   <h3>🎙️ তোমার নির্দেশ দাও</h3>
   <input id="command" placeholder="এখানে লিখে বলো কী করতে হবে...">
+
   <div class="actions">
-   <button onclick="listen()">🎤 কথা বলো</button>
-   <button onclick="send()">পাঠাও ➤</button>
+   <button id="voice">🎤 কথা বলো</button>
+   <button id="send">পাঠাও ➤</button>
   </div>
+
   <p id="answer">তোমার নির্দেশের অপেক্ষায় আছি, ফারুক।</p>
+  <div id="approval">
+   <p>এই কাজটি করতে তুমি কি অনুমতি দিচ্ছ?</p>
+   <button id="yes">হ্যাঁ, অনুমতি দাও</button>
+   <button id="no">না, বাতিল করো</button>
+  </div>
  </section>
+
  <section class="card">
   <h3>⚡ JARVIS-এর বিভাগ</h3>
-  <p>💬 AI Chat</p>
-  <p>🎬 AI Video Creator</p>
-  <p>▶️ YouTube Manager</p>
-  <p>📱 Phone Assistant</p>
-  <p>💻 AI App Developer</p>
+  <div class="option" data-task="AI Chat">💬 AI Chat</div>
+  <div class="option" data-task="AI Video Creator">🎬 AI Video Creator</div>
+  <div class="option" data-task="YouTube Manager">▶️ YouTube Manager</div>
+  <div class="option" data-task="Phone Assistant">📱 Phone Assistant</div>
+  <div class="option" data-task="AI App Developer">💻 AI App Developer</div>
  </section>
- <footer>JARVIS AI · Your Personal Assistant</footer>
+
+ <section class="card">
+  <h3>🔐 নিরাপত্তা</h3>
+  <p class="subtitle">তোমার অনুমতি ছাড়া কোনো কাজ শুরু হবে না।</p>
+  <p class="subtitle">কোনো ব্যক্তিগত তথ্য অন্য ব্যবহারকারীর কাছে প্রকাশ করা হবে না।</p>
+ </section>
 </main>
+
+<footer>JARVIS AI - Your Personal Assistant</footer>
+
 <script>
-function listen(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){alert("এই ব্রাউজারে Voice Recognition পাওয়া যাচ্ছে না।");return;}
- const r=new Speech();
- r.lang="bn-BD";
- r.onresult=e=>{
-  document.getElementById("command").value=e.results[0][0].transcript;
+const command=document.getElementById("command");
+const answer=document.getElementById("answer");
+const approval=document.getElementById("approval");
+
+let pendingTask="";
+
+function speak(message){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(message);
+ voice.lang="bn-BD";
+ voice.rate=0.95;
+ speechSynthesis.speak(voice);
+}
+
+function ask(message){
+ pendingTask=message;
+ answer.textContent="তোমার নির্দেশ: "+message+
+ "\n\nএই কাজের জন্য প্রয়োজনীয় AI বা সাইট সংযোগ এখনো সেটআপ করা হয়নি।";
+ approval.style.display="block";
+}
+
+document.getElementById("send").onclick=()=>{
+ const value=command.value.trim();
+ if(!value){
+  answer.textContent="ফারুক, আগে তোমার নির্দেশ বলো।";
+  return;
+ }
+ ask(value);
+};
+
+document.getElementById("yes").onclick=()=>{
+ answer.textContent="অনুমতি দেওয়া হয়েছে। তবে প্রয়োজনীয় সার্ভিস সংযোগ না থাকলে কাজটি সম্পন্ন করা সম্ভব নয়।";
+ approval.style.display="none";
+ pendingTask="";
+};
+
+document.getElementById("no").onclick=()=>{
+ answer.textContent="ঠিক আছে ফারুক, কাজটি বাতিল করা হয়েছে।";
+ approval.style.display="none";
+ pendingTask="";
+};
+
+document.querySelectorAll(".option").forEach(item=>{
+ item.onclick=()=>{
+  command.value=item.dataset.task;
+  ask(item.dataset.task);
  };
- r.start();
-}
-function send(){
- const v=document.getElementById("command").value.trim();
- if(!v)return;
- document.getElementById("answer").innerText=
- "তোমার নির্দেশ পেয়েছি: "+v+
- "। AI সংযোগ এখনো তৈরি হয়নি। পরবর্তী ধাপে AI Brain যুক্ত করব।";
-}
+});
+
+const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
+
+document.getElementById("voice").onclick=()=>{
+ if(!SpeechRecognition){
+  answer.textContent="তোমার ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। Chrome-এ চেষ্টা করো।";
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="bn-BD";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ answer.textContent="শুনছি ফারুক, বলো কী লাগবে...";
+ recognition.onresult=(event)=>{
+  const text=event.results[0][0].transcript;
+  command.value=text;
+  ask(text);
+ };
+ recognition.onerror=()=>{
+  answer.textContent="ভয়েস শোনা যায়নি। আবার চেষ্টা করো।";
+ };
+ recognition.start();
+};
+
 </script>
 </body>
 </html>
