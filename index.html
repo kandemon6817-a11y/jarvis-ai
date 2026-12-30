@@ -137,10 +137,26 @@ document.getElementById("send").onclick=()=>{
  ask(value);
 };
 
+
 document.getElementById("yes").onclick=()=>{
- answer.textContent="অনুমতি দেওয়া হয়েছে। তবে প্রয়োজনীয় সার্ভিস সংযোগ না থাকলে কাজটি সম্পন্ন করা সম্ভব নয়।";
+ const task=pendingTask;
  approval.style.display="none";
  pendingTask="";
+
+ if(/youtube|গান|song|music|ভিডিও/i.test(task)){
+  const query=task
+   .replace(/^YouTube Manager\s*:\s*/i,"")
+   .replace(/আমাকে|একটা|ভালো|গান|লাগিয়ে দাও|চালিয়ে দাও|চালাও|শুনতে চাই|শুনাও/gi," ")
+   .trim();
+
+  answer.textContent="তোমার অনুমতি পেয়েছি। YouTube খুলছি...";
+  window.open(
+   "https://www.youtube.com/results?search_query="+encodeURIComponent(query || task),
+   "_blank"
+  );
+ }else{
+  answer.textContent="অনুমতি দেওয়া হয়েছে। এই কাজের জন্য আরও সংযোগ প্রয়োজন।";
+ }
 };
 
 document.getElementById("no").onclick=()=>{
