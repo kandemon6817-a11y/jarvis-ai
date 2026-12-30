@@ -1,0 +1,12 @@
+{
+  "name": "JARVIS AI - Faruk's Assistant",
+  "short_name": "JARVIS",
+  "description": "Your personal AI assistant",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b18",
+  "theme_color": "#070b18"
+}
