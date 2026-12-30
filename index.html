@@ -167,7 +167,7 @@ footer{
  </section>
 
  <section class="card voice-studio">
-  <h3>🎙️ JARVIS Voice Studio</h3>
+  <h3>🎙️ JARVIS voice Studio</h3>
   <p class="subtitle">তোমার পছন্দের কণ্ঠ নির্বাচন করো</p>
 
   <select id="voiceSelect">
@@ -214,24 +214,15 @@ const voiceSelect = document.getElementById("voiceSelect");
 const voiceStatus = document.getElementById("voiceStatus");
 
 let voices = [];
-let pendingTask = "";
 
 function loadVoices() {
   voices = speechSynthesis.getVoices();
-
-  voiceSelect.innerHTML = "";
 
   const available = voices.filter(v =>
     /^(bn|hi|en)/i.test(v.lang)
   );
 
-  if (available.length === 0) {
-    voiceSelect.innerHTML =
-      '<option value="">কোনো ভয়েস পাওয়া যায়নি</option>';
-    voiceStatus.textContent =
-      "তোমার ব্রাউজারে এখনো কোনো উপযুক্ত ভয়েস পাওয়া যায়নি।";
-    return;
-  }
+  voiceSelect.innerHTML = "";
 
   available.forEach((v, i) => {
     const option = document.createElement("option");
@@ -239,6 +230,13 @@ function loadVoices() {
     option.textContent = v.name + " (" + v.lang + ")";
     voiceSelect.appendChild(option);
   });
+
+  if (!available.length) {
+    voiceSelect.innerHTML =
+      '<option value="">কোনো ভয়েস পাওয়া যায়নি</option>';
+    voiceStatus.textContent = "কোনো ভয়েস পাওয়া যায়নি।";
+    return;
+  }
 
   const saved = JSON.parse(
     localStorage.getItem("jarvisVoice") || "null"
@@ -252,7 +250,7 @@ function loadVoices() {
   }
 
   voiceStatus.textContent =
-    available.length + "টি উপলভ্য ভয়েস পাওয়া গেছে।";
+    available.length + "টি ভয়েস পাওয়া গেছে।";
 }
 
 speechSynthesis.onvoiceschanged = loadVoices;
@@ -263,10 +261,12 @@ function speak(message) {
 
   speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(message);
-  const selected = voices.filter(v =>
+  const available = voices.filter(v =>
     /^(bn|hi|en)/i.test(v.lang)
-  )[Number(voiceSelect.value)];
+  );
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  const selected = available[Number(voiceSelect.value)];
 
   if (selected) {
     utterance.voice = selected;
@@ -283,9 +283,11 @@ document.getElementById("testVoice").onclick = () => {
 };
 
 document.getElementById("saveVoice").onclick = () => {
-  const selected = voices.filter(v =>
+  const available = voices.filter(v =>
     /^(bn|hi|en)/i.test(v.lang)
-  )[Number(voiceSelect.value)];
+  );
+
+  const selected = available[Number(voiceSelect.value)];
 
   if (!selected) {
     voiceStatus.textContent = "আগে একটি ভয়েস নির্বাচন করো।";
@@ -297,71 +299,56 @@ document.getElementById("saveVoice").onclick = () => {
     lang: selected.lang
   }));
 
-  voiceStatus.textContent =
-    "তোমার পছন্দের ভয়েস এই ব্রাউজারে সেভ হয়েছে।";
-
+  voiceStatus.textContent = "তোমার ভয়েস সেভ হয়েছে।";
   speak("তোমার পছন্দের ভয়েস সেভ করা হয়েছে।");
 };
 
-function ask(message) {
-  pendingTask = message;
-  answer.textContent = "তোমার নির্দেশ: " + message;
-  approval.style.display = "block";
-  speak("তোমার নির্দেশ পেয়েছি। অনুমতি দিলে কাজ শুরু করবো।");
-}
+function executeTask(message) {
+  const task = message.toLowerCase().trim();
 
-document.getElementById("send").onclick = () => {
-  const message = command.value.trim();
-
-  if (!message) {
-    answer.textContent = "আগে তোমার নির্দেশ লেখো।";
+  if (!task) {
+    answer.textContent = "আগে নির্দেশ দাও।";
     return;
   }
-
-  ask(message);
-};
-
-document.getElementById("yes").onclick = () => {
-  const task = pendingTask.toLowerCase();
 
   approval.style.display = "none";
 
   if (/গান|মিউজিক|music|song|শোনাও/.test(task)) {
     answer.textContent = "YouTube-এ গান খুঁজছি...";
-    window.open(
+    window.location.href =
       "https://www.youtube.com/results?search_query=" +
-      encodeURIComponent(pendingTask),
-      "_blank"
-    );
+      encodeURIComponent(message);
+
   } else if (/ভিডিও|video|ai video/.test(task)) {
-    answer.textContent = "ফ্রি AI ভিডিও তৈরির ওয়েবসাইট খুঁজছি...";
-    window.open(
+    answer.textContent = "AI ভিডিও তৈরির ওয়েবসাইট খুঁজছি...";
+    window.location.href =
       "https://www.google.com/search?q=" +
-      encodeURIComponent("free AI video generator websites " + pendingTask),
-      "_blank"
-    );
+      encodeURIComponent("free AI video generator " + message);
+
   } else {
     answer.textContent = "Google-এ খুঁজছি...";
-    window.open(
+    window.location.href =
       "https://www.google.com/search?q=" +
-      encodeURIComponent(pendingTask),
-      "_blank"
-    );
+      encodeURIComponent(message);
   }
+}
 
-  pendingTask = "";
+document.getElementById("send").onclick = () => {
+  executeTask(command.value);
+};
+
+document.getElementById("yes").onclick = () => {
+  executeTask(command.value);
 };
 
 document.getElementById("no").onclick = () => {
   approval.style.display = "none";
-  pendingTask = "";
-  answer.textContent = "ঠিক আছে, কাজটি বাতিল করা হয়েছে।";
-  speak("ঠিক আছে, কাজটি বাতিল করলাম।");
+  answer.textContent = "কাজ বাতিল করা হয়েছে।";
 };
 
 document.querySelectorAll(".option").forEach(option => {
   option.onclick = () => {
-    ask(option.dataset.task);
+    executeTask(option.dataset.task);
   };
 });
 
@@ -372,7 +359,7 @@ document.getElementById("voice").onclick = () => {
 
   if (!Recognition) {
     answer.textContent =
-      "তোমার ব্রাউজারে ভয়েস রিকগনিশন সাপোর্ট করছে না।";
+      "এই ব্রাউজারে ভয়েস সাপোর্ট পাওয়া যাচ্ছে না।";
     return;
   }
 
@@ -381,16 +368,17 @@ document.getElementById("voice").onclick = () => {
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
-  answer.textContent = "শুনছি জান, বলো...";
+  answer.textContent = "শুনছি, তোমার নির্দেশ বলো...";
 
   recognition.onresult = event => {
-    command.value = event.results[0][0].transcript;
-    ask(command.value);
+    const message = event.results[0][0].transcript;
+    command.value = message;
+    executeTask(message);
   };
 
   recognition.onerror = () => {
     answer.textContent =
-      "মাইক্রোফোনে সমস্যা হয়েছে। আবার চেষ্টা করো।";
+      "শুনতে সমস্যা হয়েছে। আবার চেষ্টা করো।";
   };
 
   recognition.start();
