@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b18">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#070b18;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:20px;display:flex;justify-content:space-between;
+ border-bottom:1px solid #24304c;
+}
+.logo{font-size:25px;font-weight:bold;color:#55caff}
+main{max-width:650px;margin:auto;padding:22px}
+.hero{text-align:center;padding:35px 0 25px}
+.orb{
+ width:125px;height:125px;border-radius:50%;
+ margin:15px auto;border:3px solid #36baff;
+ box-shadow:0 0 35px #087acb;
+ display:grid;place-items:center;font-size:45px;
+ background:radial-gradient(circle,#163b67,#071124);
+}
+h1{color:#55caff}
+.subtitle{color:#aab8d0}
+.card{
+ background:#111b30;border:1px solid #263b5d;
+ padding:18px;border-radius:17px;margin:18px 0;
+}
+input{
+ width:100%;padding:16px;border-radius:12px;
+ border:1px solid #365477;background:#081326;
+ color:white;font-size:16px;outline:none;
+}
+button{
+ border:0;border-radius:12px;padding:14px;
+ background:#087fd0;color:white;font-weight:bold;
+ font-size:15px;cursor:pointer;
+}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+#answer{color:#c6d9f5;line-height:1.7}
+footer{text-align:center;color:#75849e;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✦ JARVIS AI</div>
+ <div>● ONLINE</div>
+</header>
+<main>
+ <section class="hero">
+  <div class="orb">✦</div>
+  <h1>JARVIS AI</h1>
+  <h3>ফারুক, বলো কী লাগবে?</h3>
+  <p class="subtitle">তোমার ব্যক্তিগত AI সহকারী</p>
+ </section>
+ <section class="card">
+  <h3>🎙️ তোমার নির্দেশ দাও</h3>
+  <input id="command" placeholder="এখানে লিখে বলো কী করতে হবে...">
+  <div class="actions">
+   <button onclick="listen()">🎤 কথা বলো</button>
+   <button onclick="send()">পাঠাও ➤</button>
+  </div>
+  <p id="answer">তোমার নির্দেশের অপেক্ষায় আছি, ফারুক।</p>
+ </section>
+ <section class="card">
+  <h3>⚡ JARVIS-এর বিভাগ</h3>
+  <p>💬 AI Chat</p>
+  <p>🎬 AI Video Creator</p>
+  <p>▶️ YouTube Manager</p>
+  <p>📱 Phone Assistant</p>
+  <p>💻 AI App Developer</p>
+ </section>
+ <footer>JARVIS AI · Your Personal Assistant</footer>
+</main>
+<script>
+function listen(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert("এই ব্রাউজারে Voice Recognition পাওয়া যাচ্ছে না।");return;}
+ const r=new Speech();
+ r.lang="bn-BD";
+ r.onresult=e=>{
+  document.getElementById("command").value=e.results[0][0].transcript;
+ };
+ r.start();
+}
+function send(){
+ const v=document.getElementById("command").value.trim();
+ if(!v)return;
+ document.getElementById("answer").innerText=
+ "তোমার নির্দেশ পেয়েছি: "+v+
+ "। AI সংযোগ এখনো তৈরি হয়নি। পরবর্তী ধাপে AI Brain যুক্ত করব।";
+}
+</script>
+</body>
+</html>
